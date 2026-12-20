@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+.memsearch/
+# Third-party mod files, logs and generated cars: not redistributed
+resources/
+output/

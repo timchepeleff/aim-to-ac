@@ -1,0 +1,10 @@
+{
+  "name": "BMW E36 #930 (AiM)",
+  "weightLb": 2900,
+  "engine": { "dyno": "../resources/RunFile_4.wp8", "revLimit": 7100, "atWheels": true },
+  "drivetrain": { "gears": [4.20, 2.49, 1.66, 1.24, 1.00], "finalDrive": 3.23 },
+  "tyres": { "model": "Falken RT660 (logged)" },
+  "aero": { "rearWingClA": 0.610, "rearWingCdA": 0.0545, "frontPct": 40 },
+  "front": { "camberDeg": -3.5, "toeInDeg": -0.1 },
+  "rear": { "camberDeg": -2.5, "toeInDeg": 0.1 }
+}

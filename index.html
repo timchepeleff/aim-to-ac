@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AC Car Creator</title>
+</head>
+<body>
+<header class="top">
+  <h1>AC Car Creator</h1>
+  <p>Re-tune an Assetto Corsa car to your real one, from AiM laps and a dyno run. Everything runs in this browser tab: no file leaves your computer.</p>
+</header>
+<main>
+<form id="form" novalidate>
+<ol class="steps">
+  <li>
+    <h2>Base car</h2>
+    <p class="hint">The Assetto Corsa car to start from. It keeps its 3D model, suspension and tyre behaviour; weight, power, gearing, aero, grip and brakes become yours.</p>
+    <label class="pick"><input type="file" id="carDir" webkitdirectory><span>Choose car folder</span></label>
+    <p class="status" id="carStatus">No folder chosen. Pick the car's own folder, the one that holds data.acd or data, sfx and ui.</p>
+  </li>
+  <li>
+    <h2>Logged laps</h2>
+    <p class="hint">AiM CSV exports from Race Studio, with GPS and accelerometer channels. Whole sessions work best; laps within 4 % of each session's fastest are used.</p>
+    <div class="drop" id="logDrop">
+      <label class="pick"><input type="file" id="logFiles" accept=".csv,text/csv" multiple><span>Add CSV files</span></label>
+      <span class="hint">or drop them here</span>
+    </div>
+    <ul class="files" id="logList"></ul>
+  </li>
+  <li>
+    <h2>Engine</h2>
+    <div class="seg" role="radiogroup" aria-label="Power source">
+      <label><input type="radio" name="power" value="dyno" checked><span>Dyno file</span></label>
+      <label><input type="radio" name="power" value="peaks"><span>Peak figures</span></label>
+    </div>
+    <div id="dynoBox">
+      <p class="hint">A Dynojet WinPEP 8 run (.wp8), or a text/CSV export with RPM and torque or power columns.</p>
+      <label class="pick"><input type="file" id="dynoFile"><span>Choose dyno file</span></label>
+      <p class="status" id="dynoStatus">No file chosen.</p>
+    </div>
+    <div id="peaksBox" hidden>
+      <p class="hint">The curve between and beyond the two peaks is a typical naturally-aspirated shape, not a measurement.</p>
+      <div class="grid">
+        <label>Peak power<span class="unit"><input type="number" id="peakHP" value="229" min="1" step="any"><i>hp</i></span></label>
+        <label>Peak torque<span class="unit"><input type="number" id="peakTq" value="220" min="1" step="any"><i>lb-ft</i></span></label>
+        <label>Measured<select id="atWheels"><option value="1">at the wheels</option><option value="0">at the crank (15 % loss taken off)</option></select></label>
+      </div>
+    </div>
+    <div class="grid">
+      <label>Rev limiter<span class="unit"><input type="number" id="revLimit" value="7100" min="1000" step="50"><i>rpm</i></span></label>
+    </div>
+  </li>
+  <li>
+    <h2>Your car</h2>
+    <div class="grid">
+      <label class="wide">Name shown in the game<input type="text" id="name" value="BMW E36 #930 (AiM)"></label>
+      <label class="wide">Folder name<input type="text" id="carId" value="my_bmw_e36_930" spellcheck="false" autocapitalize="off"><small id="idHint">Lowercase letters, digits and underscores.</small></label>
+      <label>Weight as raced<span class="unit"><input type="number" id="weight" value="2900" min="500" step="any"><i>lb</i></span><small>With driver and fuel.</small></label>
+      <label>Tyre name<input type="text" id="tyreName" value="Falken RT660 (logged)"></label>
+    </div>
+
+    <h3><label class="check"><input type="checkbox" id="useGearing" checked><span>Use my gearing</span></label></h3>
+    <div class="grid" id="gearBox">
+      <label class="wide">Gear ratios, first to last<input type="text" id="gears" value="4.20, 2.49, 1.66, 1.24, 1.00" inputmode="decimal"></label>
+      <label>Final drive<input type="number" id="final" value="3.23" min="1" step="any"></label>
+      <label>Driven tyre size<span class="tyre"><input type="number" id="tyW" value="245" aria-label="Width in mm" min="100" step="5"><b>/</b><input type="number" id="tyA" value="40" aria-label="Aspect ratio" min="20" step="5"><b>R</b><input type="number" id="tyR" value="17" aria-label="Rim in inches" min="10" step="1"></span><small>Used unless the dyno run gives the rolling radius.</small></label>
+    </div>
+
+    <h3><label class="check"><input type="checkbox" id="useAero"><span>Set downforce</span></label></h3>
+    <div class="grid" id="aeroBox" hidden>
+      <label>Rear wing downforce<span class="unit"><input type="number" id="wingLb" value="167.7" min="0" step="any"><i>lb</i></span></label>
+      <label>Rear wing drag<span class="unit"><input type="number" id="wingDragLb" value="15" min="0" step="any"><i>lb</i></span></label>
+      <label>Both measured at<span class="unit"><input type="number" id="wingMph" value="100" min="20" step="any"><i>mph</i></span></label>
+      <label>Share of downforce on the front axle<span class="unit"><input type="number" id="frontPct" value="40" min="0" max="90" step="any"><i>%</i></span><small>The front (splitter) is sized to give this balance.</small></label>
+    </div>
+
+    <h3><label class="check"><input type="checkbox" id="useAlign" checked><span>Set alignment</span></label></h3>
+    <div class="grid" id="alignBox">
+      <label>Front camber<span class="unit"><input type="number" id="camF" value="-3.5" step="any"><i>°</i></span></label>
+      <label>Rear camber<span class="unit"><input type="number" id="camR" value="-2.5" step="any"><i>°</i></span></label>
+      <label>Front toe, total<span class="unit"><input type="number" id="toeF" value="-0.1" step="any"><i>°</i></span><small>Positive is toe-in, negative toe-out.</small></label>
+      <label>Rear toe, total<span class="unit"><input type="number" id="toeR" value="0.1" step="any"><i>°</i></span></label>
+    </div>
+
+    <h3>Brakes</h3>
+    <div class="grid">
+      <label class="wide">Brake strength<select id="brakes"><option value="tyre">12 % stronger than the tyres can take, as on a real car</option><option value="logged">Capped at the hardest stop in the logs (no wheel can lock)</option></select></label>
+    </div>
+
+    <h3>Sound</h3>
+    <p class="hint">Optional. Another Assetto Corsa car whose engine sound replaces the base car's.</p>
+    <label class="pick quiet"><input type="file" id="soundDir" webkitdirectory><span>Choose sound car folder</span></label>
+    <p class="status" id="soundStatus">Keeping the base car's sound.</p>
+  </li>
+</ol>
+<div class="go">
+  <button type="submit" id="build">Build car</button>
+  <p class="status" id="buildStatus" role="status" aria-live="polite"></p>
+</div>
+</form>
+
+<section class="sheet" id="sheet" aria-live="polite"></section>
+</main>
+<footer>
+  <p>The numbers come from your logs and the base car's files; nothing here has run the car in the game. Drive a lap on a track you logged and compare before trusting it.</p>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
