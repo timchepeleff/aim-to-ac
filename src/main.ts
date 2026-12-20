@@ -156,19 +156,19 @@ input("soundDir").addEventListener("change", () => {
 });
 
 // ---- Sheet
-function needs(): { text: string; have: boolean }[] {
+function needs(): { text: string; short: string; have: boolean }[] {
   return [
-    { text: "A base car folder", have: !!state.car },
-    { text: "At least one readable AiM log", have: state.logs.some((l) => l.log) },
-    { text: powerMode() === "dyno" ? "A dyno file, or peak figures instead" : "Peak power and torque", have: powerMode() === "dyno" ? !!state.dyno : numVal("peakHP") > 0 && numVal("peakTq") > 0 },
+    { text: "A base car folder", short: "Base car", have: !!state.car },
+    { text: "At least one readable AiM log", short: "Laps", have: state.logs.some((l) => l.log) },
+    { text: powerMode() === "dyno" ? "A dyno file, or peak figures instead" : "Peak power and torque", short: "Engine", have: powerMode() === "dyno" ? !!state.dyno : numVal("peakHP") > 0 && numVal("peakTq") > 0 },
   ];
 }
 function refresh() {
   const n = needs();
-  document.querySelectorAll(".steps > li").forEach((li, i) => li.classList.toggle("done", i < 3 ? n[i].have : false));
+  document.querySelectorAll(".step").forEach((li, i) => li.classList.toggle("done", i < 3 ? n[i].have : false));
+  $("need").innerHTML = n.map((x) => `<li class="${x.have ? "have" : ""}">${x.short}<span class="sr">: ${x.have ? "ready" : "still needed"}</span></li>`).join("");
   if (state.result) return;
-  $("sheet").innerHTML = `<div class="empty"><h2>Car sheet</h2><p>The finished car's figures, set against the base car and your logs, appear here once it is built.</p>
-<ul class="need">${n.map((x) => `<li class="${x.have ? "have" : ""}">${esc(x.text)}${x.have ? "" : ": still needed"}</li>`).join("")}</ul></div>`;
+  $("sheet").innerHTML = `<div class="empty"><h2>Car sheet</h2><p>The finished car's figures, set against the base car and your logs, appear here once it is built.</p></div>`;
 }
 
 function collect() {
@@ -230,6 +230,7 @@ function renderResult(r: BuildResult, spec: ReturnType<typeof defaultSpec>) {
   if (r.lines.some((l) => l.startsWith("ui/ui_car.json not updated"))) warnings.push("The base car's menu entry could not be rewritten, so the game's menu still shows the base car's name and figures.");
   if (r.lines.some((l) => l.includes("toe NOT set"))) warnings.push("Toe was not set on at least one axle: the base car has no steering hardpoints there.");
 
+  const lapRows = r.fit.sources.map((s) => { const laps = r.fit.laps.filter((l) => l.session === s.session); return `<tr><th scope="row">${esc(s.session)}</th><td class="num">${laps.length}</td><td class="num">${laps.length ? lapTime(Math.min(...laps.map((l) => l.time))) : ""}</td><td class="num">${s.accelerometer ? `${fx(s.accelG, 2)} g` : "none"}</td><td class="num">${fx(s.gpsG, 2)} g</td></tr>`; }).join("");
   $("sheet").innerHTML = `
 <div class="sheet-head"><h2>${esc(spec.name)}</h2><code>${esc(r.id)}</code></div>
 <dl class="figures">
@@ -239,24 +240,24 @@ function renderResult(r: BuildResult, spec: ReturnType<typeof defaultSpec>) {
   <div><dt>Cornering, logged</dt><dd>${fx(mid.logged, 2)}<span>g</span><small>at ${fx(mid.speed * 2.23694, 0)} mph; this car ${fx(mid.car, 2)} g</small></dd></div>
   <div><dt>Hardest stop, logged</dt><dd>${fx(brake.acc / gravity, 2)}<span>g</span><small>at ${fx(brake.speed * 2.23694, 0)} mph</small></dd></div>
 </dl>
-<h3>What changed from the base car</h3>
+<div class="install">
+  <button type="button" class="download" id="download">Download ${esc(r.id)}.zip</button>
+  <p id="dlStatus">${r.files.size} files, ${mb(folderSize({ id: r.id, files: r.files }))}. Drag the zip onto Content Manager, or unzip it into assettocorsa/content/cars.</p>
+</div>
+<div class="pair"><div><h3>What changed from the base car</h3>
 <div class="scroll"><table class="changes"><thead><tr><th></th><th>Base car</th><th>This car</th></tr></thead><tbody>
 ${r.changes.map((c) => `<tr><th scope="row">${esc(c.what)}${c.note ? `<small>${esc(c.note)}</small>` : ""}</th><td class="from">${esc(c.from)}</td><td class="to">${esc(c.to)}</td></tr>`).join("")}
-</tbody></table></div>
+</tbody></table></div></div>
+<div><h3>Laps used</h3>
+<div class="scroll"><table><thead><tr><th>Session</th><th class="num">Laps</th><th class="num">Fastest</th><th class="num">Cornering, accelerometers</th><th class="num">Cornering, GPS path</th></tr></thead><tbody>
+${lapRows}
+</tbody></table></div></div></div>
 <h3>Checked against your data</h3>
 <div class="charts">
   <figure>${corneringChart(r.cornering)}<figcaption>Cornering at the limit by speed. Dots are your logs; the line is what this car's tyres, weight and downforce work out to.</figcaption></figure>
   <figure>${dynoChart(r.curve)}<figcaption>${state.dyno && powerMode() === "dyno" ? "Your dyno run in 250 rpm steps, as written to the car." : "Generated from your peak figures: the shape is typical, not measured."}</figcaption></figure>
 </div>
-<h3>Laps used</h3>
-<div class="scroll"><table><thead><tr><th>Session</th><th class="num">Laps</th><th class="num">Fastest</th><th class="num">Cornering, accelerometers</th><th class="num">Cornering, GPS path</th></tr></thead><tbody>
-${r.fit.sources.map((s) => { const laps = r.fit.laps.filter((l) => l.session === s.session); return `<tr><th scope="row">${esc(s.session)}</th><td class="num">${laps.length}</td><td class="num">${laps.length ? lapTime(Math.min(...laps.map((l) => l.time))) : ""}</td><td class="num">${s.accelerometer ? `${fx(s.accelG, 2)} g` : "none"}</td><td class="num">${fx(s.gpsG, 2)} g</td></tr>`; }).join("")}
-</tbody></table></div>
 ${warnings.length ? `<div class="warn"><strong>Worth a look</strong><ul>${warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
-<div class="install">
-  <button type="button" class="download" id="download">Download ${esc(r.id)}.zip</button>
-  <p id="dlStatus">${r.files.size} files, ${mb(folderSize({ id: r.id, files: r.files }))}. Drag the zip onto Content Manager, or unzip it into assettocorsa/content/cars.</p>
-</div>
 <details><summary>Full report</summary><pre>${esc(r.report.join("\n"))}</pre></details>`;
   const sheet = $("sheet");
   sheet.classList.add("built");

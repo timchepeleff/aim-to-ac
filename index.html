@@ -8,18 +8,21 @@
 <body>
 <header class="top">
   <h1>AC Car Creator</h1>
-  <p>Re-tune an Assetto Corsa car to your real one, from AiM laps and a dyno run. Everything runs in this browser tab: no file leaves your computer.</p>
+  <p>Re-tune an Assetto Corsa car to your real one, from AiM laps and a dyno run. Runs in this browser tab: no file leaves your computer.</p>
 </header>
 <main>
 <form id="form" novalidate>
-<ol class="steps">
-  <li>
+<div class="steps">
+<div class="col">
+  <section class="step">
+    <span class="n">1</span>
     <h2>Base car</h2>
     <p class="hint">The Assetto Corsa car to start from. It keeps its 3D model, suspension and tyre behaviour; weight, power, gearing, aero, grip and brakes become yours.</p>
     <label class="pick"><input type="file" id="carDir" webkitdirectory><span>Choose car folder</span></label>
     <p class="status" id="carStatus">No folder chosen. Pick the car's own folder, the one that holds data.acd or data, sfx and ui.</p>
-  </li>
-  <li>
+  </section>
+  <section class="step">
+    <span class="n">2</span>
     <h2>Logged laps</h2>
     <p class="hint">AiM CSV exports from Race Studio, with GPS and accelerometer channels. Whole sessions work best; laps within 4 % of each session's fastest are used.</p>
     <div class="drop" id="logDrop">
@@ -27,8 +30,9 @@
       <span class="hint">or drop them here</span>
     </div>
     <ul class="files" id="logList"></ul>
-  </li>
-  <li>
+  </section>
+  <section class="step">
+    <span class="n">3</span>
     <h2>Engine</h2>
     <div class="seg" role="radiogroup" aria-label="Power source">
       <label><input type="radio" name="power" value="dyno" checked><span>Dyno file</span></label>
@@ -50,8 +54,10 @@
     <div class="grid">
       <label>Rev limiter<span class="unit"><input type="number" id="revLimit" value="7100" min="1000" step="50"><i>rpm</i></span></label>
     </div>
-  </li>
-  <li>
+  </section>
+</div>
+  <section class="step">
+    <span class="n">4</span>
     <h2>Your car</h2>
     <div class="grid">
       <label class="wide">Name shown in the game<input type="text" id="name" value="BMW E36 #930 (AiM)"></label>
@@ -92,10 +98,11 @@
     <p class="hint">Optional. Another Assetto Corsa car whose engine sound replaces the base car's.</p>
     <label class="pick quiet"><input type="file" id="soundDir" webkitdirectory><span>Choose sound car folder</span></label>
     <p class="status" id="soundStatus">Keeping the base car's sound.</p>
-  </li>
-</ol>
+  </section>
+</div>
 <div class="go">
   <button type="submit" id="build">Build car</button>
+  <ul class="need" id="need" aria-label="Needed before building"></ul>
   <p class="status" id="buildStatus" role="status" aria-live="polite"></p>
 </div>
 </form>
