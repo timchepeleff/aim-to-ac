@@ -1,4 +1,4 @@
-# AC Car Creator
+# AiM to AC
 
 Re-tunes an Assetto Corsa car to a real one, from AiM data-logger laps and a dyno run. Runs entirely in
 the browser: nothing is uploaded.
